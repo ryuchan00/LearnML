@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "dgSpecHash": "rlZVWysqyDw=",
+  "success": true,
+  "projectFilePath": "/home/votoms/src/github.com/LearnML/GomokuCli/GomokuCli.csproj",
+  "expectedPackageFiles": [
+    "/home/votoms/.nuget/packages/microsoft.netcore.app.ref/8.0.22/microsoft.netcore.app.ref.8.0.22.nupkg.sha512",
+    "/home/votoms/.nuget/packages/microsoft.aspnetcore.app.ref/8.0.22/microsoft.aspnetcore.app.ref.8.0.22.nupkg.sha512",
+    "/home/votoms/.nuget/packages/microsoft.netcore.app.host.linux-x64/8.0.22/microsoft.netcore.app.host.linux-x64.8.0.22.nupkg.sha512"
+  ],
+  "logs": []
+}

@@ -1,0 +1,9 @@
+/home/votoms/src/github.com/LearnML/GomokuCore/bin/Debug/netstandard2.1/GomokuCore.deps.json
+/home/votoms/src/github.com/LearnML/GomokuCore/bin/Debug/netstandard2.1/GomokuCore.dll
+/home/votoms/src/github.com/LearnML/GomokuCore/bin/Debug/netstandard2.1/GomokuCore.pdb
+/home/votoms/src/github.com/LearnML/GomokuCore/obj/Debug/netstandard2.1/GomokuCore.GeneratedMSBuildEditorConfig.editorconfig
+/home/votoms/src/github.com/LearnML/GomokuCore/obj/Debug/netstandard2.1/GomokuCore.AssemblyInfoInputs.cache
+/home/votoms/src/github.com/LearnML/GomokuCore/obj/Debug/netstandard2.1/GomokuCore.AssemblyInfo.cs
+/home/votoms/src/github.com/LearnML/GomokuCore/obj/Debug/netstandard2.1/GomokuCore.csproj.CoreCompileInputs.cache
+/home/votoms/src/github.com/LearnML/GomokuCore/obj/Debug/netstandard2.1/GomokuCore.dll
+/home/votoms/src/github.com/LearnML/GomokuCore/obj/Debug/netstandard2.1/GomokuCore.pdb

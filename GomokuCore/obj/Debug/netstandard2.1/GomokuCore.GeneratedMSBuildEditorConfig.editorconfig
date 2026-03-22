@@ -1,0 +1,5 @@
+is_global = true
+build_property.RootNamespace = GomokuCore
+build_property.ProjectDir = /home/votoms/src/github.com/LearnML/GomokuCore/
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
