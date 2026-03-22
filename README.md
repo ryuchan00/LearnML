@@ -127,6 +127,101 @@ stdin に JSON を入力すると stdout に JSON が返る:
 {"command":"quit"}
 ```
 
+## 深層学習フレームワークについて
+
+本プロジェクトでは **PyTorch** を採用している。
+以下にPyTorch・TensorFlowそれぞれの概要と、本プロジェクトで PyTorch を選択した理由を記す。
+
+### PyTorch とは
+
+Facebook（Meta）AI Research が開発したオープンソースの深層学習フレームワーク。
+
+**特徴:**
+- **動的計算グラフ（Define-by-Run）**: 普通のPythonコードを書くように、実行しながらニューラルネットワークの計算グラフが構築される。`if` や `for` をそのまま使えるため、MCTSのようにループ・条件分岐が多いコードと相性が良い
+- **直感的なAPI**: `torch.Tensor` は NumPy の `ndarray` に近い操作感で、`.backward()` を呼ぶだけで自動微分（勾配計算）が走る
+- **デバッグしやすい**: 途中のテンソルを `print()` で確認でき、Python の標準デバッガがそのまま使える。静的グラフ方式と違い「グラフをコンパイルしてから実行」という手順が不要
+- **研究・教育分野で主流**: 学術論文の実装の大半が PyTorch。AlphaZero 系の再実装もほぼ全て PyTorch
+- **GPU対応**: `.to("cuda")` の一行でGPU計算に切り替え可能
+- **ONNX エクスポート**: 学習済みモデルを ONNX 形式に変換し、他の推論エンジン（Unity Sentis 等）で利用可能
+
+**コード例（本プロジェクトより）:**
+
+```python
+# ニューラルネットワークの定義（network.py）
+class GomokuNet(nn.Module):
+    def forward(self, x):
+        # 普通のPython関数として書ける
+        x = F.relu(self.input_bn(self.input_conv(x)))
+        x = self.res_blocks(x)   # 残差ブロックを順番に適用
+        policy = ...              # 方策ヘッド
+        value = torch.tanh(...)   # 価値ヘッド
+        return policy, value
+
+# 訓練ループ（trainer.py）
+loss = value_loss + policy_loss   # 損失を計算
+loss.backward()                   # 自動微分で勾配を計算
+optimizer.step()                  # パラメータを更新
+```
+
+### TensorFlow とは
+
+Google が開発したオープンソースの深層学習フレームワーク。
+高レベルAPI「Keras」を内蔵し、モデル定義から訓練まで少ないコードで記述できる。
+
+**特徴:**
+- **静的計算グラフ（Define-and-Run）が基本**: `@tf.function` でPythonコードをコンパイルし、最適化されたグラフとして実行する。推論速度を最大化しやすい
+- **Keras API**: `model.fit()` 一行で訓練が走る高レベルAPI。プロトタイピングが速い
+- **デプロイが強力**: TensorFlow Lite（モバイル）、TensorFlow.js（ブラウザ）、TensorFlow Serving（サーバー）など、プロダクション向けのエコシステムが充実
+- **TPU サポート**: Google Cloud TPU との連携が最も成熟しており、大規模分散学習に強い
+- **TensorBoard**: 訓練の可視化ツールが標準付属（※ PyTorch からも利用可能）
+
+**コード例（同等の処理をTensorFlowで書いた場合）:**
+
+```python
+# ニューラルネットワークの定義
+class GomokuNet(tf.keras.Model):
+    def call(self, x, training=False):
+        x = tf.nn.relu(self.input_bn(self.input_conv(x), training=training))
+        x = self.res_blocks(x, training=training)  # training フラグの受け渡しが必要
+        policy = ...
+        value = tf.math.tanh(...)
+        return policy, value
+
+# 訓練ループ
+with tf.GradientTape() as tape:           # 勾配を記録するコンテキスト
+    policy, value = model(states)
+    loss = value_loss + policy_loss
+gradients = tape.gradient(loss, model.trainable_variables)
+optimizer.apply_gradients(zip(gradients, model.trainable_variables))
+```
+
+### PyTorch vs TensorFlow 比較表
+
+| 観点 | PyTorch | TensorFlow |
+|---|---|---|
+| 計算グラフ | 動的（Define-by-Run） | 静的が基本（`@tf.function`） |
+| デバッグ | Python標準ツールがそのまま使える | グラフ内部の追跡がやや難しい |
+| 学習曲線 | NumPy経験者に自然 | Keras APIなら簡単だが低レベル操作はやや複雑 |
+| MCTS等の複雑なループ | そのまま書ける | `@tf.function` 内のPython制御構文に制限あり |
+| 推論最適化 | TorchScript / ONNX | XLA / TF Lite / SavedModel |
+| モバイルデプロイ | ONNX → 各種ランタイム | TF Lite が非常に強い |
+| Webデプロイ | ONNX.js 等 | TensorFlow.js が成熟 |
+| 大規模分散学習 | DistributedDataParallel | TPU連携・TF Distribute が強い |
+| 研究論文の実装 | 主流（2020年以降） | 減少傾向 |
+| Unity連携 | ONNX → Sentis | ONNX → Sentis（同等） |
+
+### 本プロジェクトで PyTorch を選んだ理由
+
+1. **MCTSとの相性**: 本プロジェクトの核心であるMCTSは、探索ループ内で毎回NNの推論を呼ぶ。PyTorchの動的グラフなら自然に書けるが、TensorFlowの `@tf.function` では制御フローの制約を回避する工夫が必要になる
+
+2. **学習目的に最適**: コードの挙動が「見たまま」であり、テンソルの中身を随時確認しながら理解を深められる
+
+3. **AlphaZero系の参考実装がほぼ全てPyTorch**: 学習中に参照できるリソースが豊富
+
+4. **Unity連携に影響なし**: PyTorchで学習したモデルをONNX形式にエクスポートすれば、Unity Sentis でそのまま推論可能。TensorFlowでも同様にONNX経由でUnityに持ち込めるため、フレームワーク選択はUnity統合の障壁にならない
+
+5. **プロダクションデプロイは今回の対象外**: TensorFlowが得意とするモバイル・Web・大規模分散学習は本プロジェクトでは不要
+
 ## 技術詳細
 
 ### アルゴリズム
