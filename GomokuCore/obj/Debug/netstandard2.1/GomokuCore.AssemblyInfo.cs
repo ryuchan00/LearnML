@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("GomokuCore")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+03e3b7a63d4b80f98664f95ed859769afc4cca0c")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+17d9078c48d01359adff4b8e63f1271bbc4d5524")]
 [assembly: System.Reflection.AssemblyProductAttribute("GomokuCore")]
 [assembly: System.Reflection.AssemblyTitleAttribute("GomokuCore")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
