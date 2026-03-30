@@ -1,17 +1,19 @@
-# 五目並べ AI — 強化学習プロジェクト
+# 強化学習プロジェクト
 
-AlphaZero スタイルの強化学習で「弱いAI」と「中程度のAI」を作成し、人間と対戦できる五目並べ。
+強化学習でゲームAIを作成するプロジェクト。五目並べ（AlphaZero）とマッチ3パズル（DQN/PPO）の2つのゲームを対象とする。
 
 ## プロジェクト構成
 
 ```
-GomokuCore/     C# ゲームコア（Unity互換・外部依存なし）
-GomokuCli/      C# コンソールアプリ（開発・テスト用）
+GomokuCore/       C# 五目並べゲームコア（Unity互換・外部依存なし）
+GomokuCli/        C# コンソールアプリ（開発・テスト用）
+Match3Core/       C# マッチ3パズルゲームコア（Unity互換・外部依存なし）
+Match3Server/     テスト用 Minimal API サーバー（Match3Core を API 公開 + HTML 配信）
 python/
-  gomoku/       盤面ロジック・NN・MCTS（共通パッケージ）
-  training/     学習パイプライン
-  inference/    推論サーバー
-  models/       学習済みモデル保存先
+  gomoku/         盤面ロジック・NN・MCTS（共通パッケージ）
+  training/       学習パイプライン
+  inference/      推論サーバー
+  models/         学習済みモデル保存先
 ```
 
 ## セットアップ
@@ -409,6 +411,100 @@ self.optimizer = torch.optim.Adam(network.parameters(), lr=0.001, weight_decay=1
 ```
 
 ---
+
+## Match3Core — マッチ3パズル
+
+ズーキーパー風のマッチ3パズルロジック。純粋な C# ライブラリ（netstandard2.1, 外部依存なし, Unity互換）。
+
+最終目標は、新ギミック（スキル）追加時にゲームバランスが壊れないかをRLエージェントで自動検証すること。
+
+### 動物ピース
+
+| PieceType | emoji | 値 |
+|---|---|---|
+| Lion | 🦁 | 1 |
+| Panda | 🐼 | 2 |
+| Rabbit | 🐰 | 3 |
+| Frog | 🐸 | 4 |
+| Penguin | 🐧 | 5 |
+| Monkey | 🐵 | 6 |
+
+### ゲームルール
+
+- 8x8 の盤面に6種類の動物ピースがランダムに配置される
+- 隣接する2つのピースをスワップし、3つ以上の同色ピースが縦または横に並ぶとマッチ（消去）
+- マッチが発生しないスワップは無効（元に戻る）
+- 消去後、上のピースが重力で落下し、空いた場所に新しいピースが補充される
+- 補充後に再びマッチが発生すると**チェイン**（連鎖）となり、ボーナスが加算される
+- デフォルト30ターンで終了。合法手がなくなった場合も終了
+
+### スコア計算
+
+```
+1ステップのスコア = 消去ピース数 × 10 + (チェイン数 - 1) × 50
+```
+
+チェインが続くほどボーナスが大きくなる。
+
+### Board.cs 公開API
+
+```csharp
+// 定数
+Board.Rows = 8, Board.Cols = 8, Board.PieceCount = 6
+Board.MinMatch = 3, Board.DefaultMaxTurns = 30
+
+// コンストラクタ（seed指定で決定的動作、RL訓練の再現性を保証）
+new Board(int? seed = null, int maxTurns = 30)
+
+// 盤面アクセス
+int GetCell(row, col)          // 指定座標のピースを取得
+int[,] GetGridCopy()           // 盤面全体のコピー
+Board Clone()                  // 深いコピー（MCTS探索用）
+
+// 操作判定
+bool IsLegalSwap(r1, c1, r2, c2)                    // スワップが合法か
+List<(r1,c1,r2,c2)> GetLegalMoves()                 // 全合法手の列挙
+
+// ターン実行
+TurnResult ExecuteSwap(r1, c1, r2, c2)              // スワップ実行→パイプライン解決
+
+// プロパティ
+int Score, int TurnCount, int MaxTurns, GameResult Result
+```
+
+### ターン解決パイプライン
+
+```
+スワップ実行 → マッチ検出（なければスワップ取消）
+    ↓
+┌→ マッチ検出 → なければ break（盤面安定）
+│   除去 → 重力適用 → 空マス補充 → チェイン++
+└── 繰り返し
+    ↓
+ターン消費・スコア加算・GameResult更新
+```
+
+### テスト画面
+
+dotnet サーバーを起動してブラウザでアクセスする。ゲームロジックは全て C# (Match3Core) で動作し、HTML フロントは API 経由でサーバーを呼び出す。
+
+```bash
+dotnet run --project Match3Server
+# http://localhost:5000 にアクセス
+```
+
+- クリックでピース選択 → 合法なスワップ先がハイライトされる → クリックでスワップ
+- マッチ→除去→落下→補充→チェインがアニメーション表示される
+- スコア・ターン数・ゲームオーバー表示
+- シード入力欄で決定的なゲームを再現可能
+
+**API エンドポイント:**
+
+| メソッド | パス | 説明 |
+|---|---|---|
+| POST | `/api/new-game` | 新規ゲーム開始（`{ seed, maxTurns }`） |
+| POST | `/api/swap` | スワップ実行（`{ r1, c1, r2, c2 }`） |
+| GET | `/api/state` | 現在の盤面状態取得 |
 
 ## 技術詳細
 

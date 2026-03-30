@@ -1,10 +1,14 @@
-Microsoft Visual Studio Solution File, Format Version 12.00
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.5.2.0
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GomokuCore", "GomokuCore\GomokuCore.csproj", "{4BEE105C-C859-95C3-8C55-38C792A5D67B}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GomokuCli", "GomokuCli\GomokuCli.csproj", "{BFF02A3C-2B2A-07F7-45A3-7C0364066BBE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Match3Core", "Match3Core\Match3Core.csproj", "{1E6B1DF3-A52A-4697-9B69-D77953D7E4EA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Match3Server", "Match3Server\Match3Server.csproj", "{7CE2B29C-0AEB-40C8-9365-C4920136D12F}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -20,6 +24,14 @@ Global
 		{BFF02A3C-2B2A-07F7-45A3-7C0364066BBE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{BFF02A3C-2B2A-07F7-45A3-7C0364066BBE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{BFF02A3C-2B2A-07F7-45A3-7C0364066BBE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1E6B1DF3-A52A-4697-9B69-D77953D7E4EA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1E6B1DF3-A52A-4697-9B69-D77953D7E4EA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1E6B1DF3-A52A-4697-9B69-D77953D7E4EA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1E6B1DF3-A52A-4697-9B69-D77953D7E4EA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7CE2B29C-0AEB-40C8-9365-C4920136D12F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7CE2B29C-0AEB-40C8-9365-C4920136D12F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7CE2B29C-0AEB-40C8-9365-C4920136D12F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7CE2B29C-0AEB-40C8-9365-C4920136D12F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
